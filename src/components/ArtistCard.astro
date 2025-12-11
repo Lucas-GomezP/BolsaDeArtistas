@@ -1,0 +1,51 @@
+---
+const { artist } = Astro.props;
+
+function truncate(text: string, max = 120) {
+  return text.length > max ? text.slice(0, max) + "..." : text;
+}
+---
+
+<div
+  class="group bg-white border border-gray-100 rounded-2xl shadow-md p-4 flex flex-col gap-3 
+         hover:shadow-xl hover:border-violet-200 transition-all duration-200"
+>
+  <a
+    href={`/artist/${artist.slug}`}
+    class="relative h-48 w-full rounded-xl overflow-hidden bg-gray-200"
+  >
+
+    <!-- Fondo blurry -->
+    <img
+      src={`/${artist.profile_photo}`}
+      alt={artist.name}
+      class="absolute w-full h-full object-cover blur-xl scale-110"
+    />
+
+    <!-- Imagen real, completa, sin cortes -->
+    <img
+      src={`/${artist.profile_photo}`}
+      alt={artist.name}
+      class="relative z-10 w-full h-full object-contain"
+    />
+
+  </a>
+
+  <h2 class="text-lg font-bold text-gray-900">{artist.name}</h2>
+
+  <p class="text-sm text-gray-600">
+    {truncate(artist.description)}
+  </p>
+
+  <div class="flex flex-wrap gap-1 mt-auto">
+    {artist.tag.split(',').map((tag : string) => (
+      <a
+        href={`/tag/${tag.trim().toLowerCase()}`}
+        class="bg-violet-100 text-violet-600 px-2 py-1 text-xs rounded-md 
+              hover:bg-violet-200 transition"
+      >
+        {tag.trim()}
+      </a>
+    ))}
+  </div>
+</div>

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "bring me the horizon",
+    "tag": "Música",
+    "description": "Bring Me the Horizon es una banda británica de metalcore proveniente de Sheffield, Inglaterra. Se formó en 2003 y actualmente está conformada por el vocalista Oliver Sykes, el guit",
+    "profile_photo": "images/bring-me-the-horizon_profile.jpg",
+    "slug": "bring-me-the-horizon",
+    "approved": "Aprobado",
+    "all_data_path": "artists/bring-me-the-horizon.json"
+  },
+  {
+    "name": "Julio Verne",
+    "tag": "Artes literarias",
+    "description": "Jules Gabriel Verne, conocido en los países hispanohablantes como Julio Verne​, ​ fue un escritor, dramaturgo​ y poeta francés, ​ célebre por sus novelas de aventuras​ y por su pro",
+    "profile_photo": "images/julio-verne_profile.jpg",
+    "slug": "julio-verne",
+    "approved": "Aprobado",
+    "all_data_path": "artists/julio-verne.json"
+  },
+  {
+    "name": "Dillom",
+    "tag": "Música",
+    "description": "Dylan León Masa, conocido por su nombre artístico Dillom, es un rapero, cantante, compositor y productor discográfico argentino.​​ Se dio a conocer al público entre los años 2018 y",
+    "profile_photo": "images/dillom_profile.jpg",
+    "slug": "dillom",
+    "approved": "Aprobado",
+    "all_data_path": "artists/dillom.json"
+  },
+  {
+    "name": "Hernán Piquín",
+    "tag": "Teatro, Danza, jajajaj",
+    "description": "Hernán Javier Piquín es un bailarín y coreográfo argentino.",
+    "profile_photo": "images/hern-n-piqu-n_profile.jpg",
+    "slug": "hern-n-piqu-n",
+    "approved": "Aprobado",
+    "all_data_path": "artists/hern-n-piqu-n.json"
+  }
+]

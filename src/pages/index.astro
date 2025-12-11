@@ -1,0 +1,92 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ArtistCard from "../components/ArtistCard.astro";
+import artists from "../data/artists_index.json";
+
+const OFFICIAL_CATEGORIES = [
+  "Música",
+  "Fotografía",
+  "Pintura / Artes visuales",
+  "Teatro",
+  "Danza",
+  "DJ",
+  "Tatuajes",
+  "Audiovisual",
+  "Artes literarias"
+];
+
+function normalize(text) {
+  return text.trim().toLowerCase();
+}
+
+// Función para saber si un tag es oficial
+function isOfficialTag(tag) {
+  return OFFICIAL_CATEGORIES.map(normalize).includes(normalize(tag));
+}
+
+// Obtener artistas por categoría oficial
+function getArtistsByCategory(cat) {
+  return artists.filter(a =>
+    a.tag.split(",").some(t => normalize(t) === normalize(cat))
+  );
+}
+
+// Obtener artistas de categoría "Otros":
+// Solo si NINGÚN tag del artista coincide con una categoría oficial
+function getOtherArtists() {
+  return artists.filter(artist => {
+    const tags = artist.tag.split(",").map(t => t.trim());
+    return !tags.some(t => isOfficialTag(t)); // ninguno coincide ⇒ entra en Otros
+  });
+}
+---
+
+<Layout title="Bolsa de Artistas">
+  <div class="space-y-12">
+
+    <!-- Categorías oficiales -->
+    {OFFICIAL_CATEGORIES.map(cat => {
+      const list = getArtistsByCategory(cat);
+      if (list.length === 0) return null;
+
+      return (
+        <section class="space-y-4">
+          <a href={`/tag/${cat.toLowerCase()}`}>
+            <h2 class="text-2xl font-bold text-gray-900">{cat}</h2>
+          </a>
+          <div class="flex gap-4 overflow-x-auto pb-3 no-scrollbar">
+            {list.map(artist => (
+              <div class="w-64 flex-shrink-0">
+                <ArtistCard artist={artist} />
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+
+    <!-- Categoría dinámica: OTROS -->
+    {
+      (() => {
+        const others = getOtherArtists();
+        if (others.length === 0) return null;
+
+        return (
+          <section class="space-y-4">
+            <a href="/tag/otros">
+              <h2 class="text-2xl font-bold text-gray-900">Otros</h2>
+            </a>
+            <div class="flex gap-4 overflow-x-auto pb-3 no-scrollbar">
+              {others.map(artist => (
+                <div class="w-64 flex-shrink-0">
+                  <ArtistCard artist={artist} />
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })()
+    }
+
+  </div>
+</Layout>

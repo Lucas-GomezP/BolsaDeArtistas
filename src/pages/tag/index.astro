@@ -1,0 +1,146 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import artists from "../../data/artists_index.json";
+
+// Obtener todas las tags
+const allTags = artists
+  .flatMap(a => a.tag.split(",").map(t => t.trim()))
+  .filter(t => t.length > 0);
+
+// Eliminar duplicados
+const uniqueTags = [...new Set(allTags)].sort();
+
+// Categorías oficiales
+const officialCategories = [
+  "Música",
+  "Fotografía",
+  "Pintura / Artes visuales",
+  "Teatro",
+  "Danza",
+  "DJ",
+  "Tatuajes",
+  "Audiovisual",
+  "Artes literarias"
+];
+
+// Separar “otros”
+const tagsInOfficial = uniqueTags.filter(t => officialCategories.includes(t));
+const tagsOthers = uniqueTags.filter(t => !officialCategories.includes(t));
+---
+
+<Layout title="Buscar por etiqueta">
+
+  <h2 class="text-2xl font-semibold mb-6">Buscar artistas por etiqueta</h2>
+
+  <!-- BUSCADOR -->
+  <div class="mb-6">
+    <input
+      id="tagSearch"
+      type="text"
+      placeholder="Buscar etiqueta..."
+      class="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:outline-none 
+             focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+      autocomplete="off"
+    />
+  </div>
+
+  <!-- CONTENEDOR DE TAGS -->
+  <div id="tagList">
+
+    <!-- Categorías oficiales -->
+    <section class="mb-10" data-group="official">
+      <h3 class="text-xl font-bold text-violet-700 mb-3">Categorías</h3>
+
+      <div class="flex flex-wrap gap-3">
+        {tagsInOfficial.map(tag => (
+          <a
+            href={`/tag/${tag.trim().toLowerCase()}`}
+            class="tag-item px-3 py-2 bg-violet-100 text-violet-700 rounded-md hover:bg-violet-200 transition text-sm"
+            data-name={tag.toLowerCase()}
+          >
+            {tag}
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Otros -->
+    <section data-group="others">
+      <h3 class="text-xl font-bold text-gray-700 mb-3">Otros</h3>
+
+      {tagsOthers.length === 0 ? (
+        <p class="text-gray-500">No hay etiquetas adicionales.</p>
+      ) : (
+        <div class="flex flex-wrap gap-3">
+          {tagsOthers.map(tag => (
+            <a
+              href={`/tag/${tag.trim().toLowerCase()}`}
+              class="tag-item px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition text-sm"
+              data-name={tag.toLowerCase()}
+            >
+              {tag}
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+
+  </div>
+
+</Layout>
+
+<!-- SCRIPT DE BUSQUEDA CORREGIDO -->
+<script>
+  (() => {
+    const input = document.getElementById("tagSearch");
+
+    // Handler que hace el trabajo: obtiene nodos al tiempo de ejecución
+    function handleFilter() {
+      const q = input.value.toLowerCase().trim();
+
+      // Todos los elementos tag
+      const tags = Array.from(document.querySelectorAll(".tag-item"));
+
+      // Si input vacío -> mostrar todo y mostrar grupos
+      if (q === "") {
+        tags.forEach(t => t.classList.remove("hidden"));
+
+        const groups = Array.from(document.querySelectorAll("[data-group]"));
+        groups.forEach(g => g.classList.remove("hidden"));
+        return;
+      }
+
+      // Filtrar tags por coincidencia
+      tags.forEach(tagEl => {
+        const name = (tagEl.dataset.name || "").toLowerCase();
+        if (name.includes(q)) {
+          tagEl.classList.remove("hidden");
+        } else {
+          tagEl.classList.add("hidden");
+        }
+      });
+
+      // Ocultar secciones que no tengan tags visibles
+      const groups = Array.from(document.querySelectorAll("[data-group]"));
+      groups.forEach(section => {
+        const sectionTags = Array.from(section.querySelectorAll(".tag-item"));
+        const visible = sectionTags.some(t => !t.classList.contains("hidden"));
+        if (visible) {
+          section.classList.remove("hidden");
+        } else {
+          section.classList.add("hidden");
+        }
+      });
+    }
+
+    // Debounce ligero para evitar ejecuciones excesivas (opcional, pero útil)
+    let debounceTimer = null;
+    input.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(handleFilter, 120);
+    });
+
+    // Si queremos, ejecutar una vez al cargar (muestra todo)
+    // handleFilter();
+  })();
+</script>

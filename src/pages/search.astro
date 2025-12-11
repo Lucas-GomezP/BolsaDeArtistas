@@ -1,0 +1,49 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ArtistCard from "../components/ArtistCard.astro";
+import artists from "../data/artists_index.json";
+---
+
+<Layout title="Buscar artistas">
+
+  <h2 class="text-2xl font-semibold mb-4">Buscar artistas</h2>
+
+  <!-- INPUT -->
+  <input
+    id="searchInput"
+    type="text"
+    placeholder="Buscar por nombre..."
+    class="w-full max-w-xl p-3 mb-6 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+  />
+
+  <!-- RESULTADOS -->
+  <div
+    id="results"
+    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
+  >
+    {artists.map(artist => (
+      <div
+        class="artist-card"
+        data-name={artist.name.toLowerCase()}
+      >
+        <ArtistCard artist={artist} />
+      </div>
+    ))}
+  </div>
+
+</Layout>
+
+<!-- SCRIPT PARA FILTRAR -->
+<script>
+  const input = document.getElementById("searchInput");
+  const cards = [...document.querySelectorAll(".artist-card")];
+
+  input.addEventListener("input", () => {
+    const query = input.value.toLowerCase();
+
+    cards.forEach(card => {
+      const name = card.dataset.name;
+      card.style.display = name.includes(query) ? "block" : "none";
+    });
+  });
+</script>

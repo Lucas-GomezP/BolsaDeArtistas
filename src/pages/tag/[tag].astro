@@ -1,0 +1,44 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ArtistCard from "../../components/ArtistCard.astro";
+import artists from "../../data/artists_index.json";
+
+export async function getStaticPaths() {
+  const allTags = new Set(
+    artists.flatMap((artist) =>
+      artist.tag.split(",").map((tag) => tag.trim().toLowerCase())
+    )
+  )
+  return [...allTags].map((tag) => ({
+    params: { tag },
+  }))
+}
+
+// Tag de la URL
+const { tag } = Astro.params;
+
+// Filtrar artistas que incluyan ese tag
+const filtered = artists.filter(a =>
+  a.tag.split(",").map(t => t.trim().toLowerCase()).includes(tag.toLowerCase())
+);
+
+// Normalizar visual
+const formattedTag = tag.charAt(0).toUpperCase() + tag.slice(1);
+---
+
+<Layout title={`Artistas con tag: ${formattedTag}`}>
+  <h1 class="text-3xl font-bold mb-6">
+    Artistas con etiqueta: 
+    <span class="text-violet-600">{formattedTag}</span>
+  </h1>
+
+  {filtered.length === 0 ? (
+    <p class="text-gray-600">No hay artistas con esta etiqueta.</p>
+  ) : (
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      {filtered.map(artist => (
+        <ArtistCard artist={artist} />
+      ))}
+    </div>
+  )}
+</Layout>

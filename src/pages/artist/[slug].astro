@@ -1,0 +1,285 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import artists from "../../data/artists_index.json";
+
+export async function getStaticPaths() {
+  return artists.map((artist) => ({
+    params: { slug: artist.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+
+// Info mínima del índice
+const artistSummary = artists.find((a) => a.slug === slug);
+if (!artistSummary) {
+  throw new Error("Artista no encontrado");
+}
+
+// Normalizo la ruta del index (a veces viene con \ en Windows)
+const targetPath = artistSummary.all_data_path.replace(/\\/g, "/");
+
+// Cargo todos los JSON reales de artistas
+const modules = import.meta.glob("../../data/artists/*.json", {
+  eager: true,   // para poder acceder directo sin await
+});
+
+// Busco cuál módulo corresponde al archivo que necesito
+let artist = null;
+
+for (const [path, mod] of Object.entries(modules)) {
+  if (path.endsWith(targetPath)) {
+    artist = mod.default;
+    break;
+  }
+}
+
+const normalizeYouTube = (url) => {
+  if (!url) return null;
+
+  // Caso watch?v=
+  if (url.includes("watch?v=")) {
+    const id = url.split("watch?v=")[1].split("&")[0];
+    return `https://www.youtube.com/embed/${id}`;
+  }
+
+  // Caso share link youtu.be
+  if (url.includes("youtu.be")) {
+    const id = url.split("youtu.be/")[1].split("?")[0];
+    return `https://www.youtube.com/embed/${id}`;
+  }
+
+  // Si ya es embed, devolverlo igual
+  if (url.includes("/embed/")) {
+    return url;
+  }
+
+  return url; // fallback
+};
+
+const videoSrc = normalizeYouTube(artist.video);
+
+if (!artist) {
+  throw new Error(`No se pudo encontrar el JSON del artista: ${targetPath}`);
+}
+---
+
+<Layout title={artist.name}>
+  <div class="max-w-4xl mx-auto p-4 space-y-10">
+
+    <!-- PORTADA CON BLUR -->
+    <div
+      class="relative w-full h-72 rounded-2xl shadow-md overflow-hidden"
+    >
+      <!-- Fondo blur -->
+      <div
+        class="absolute inset-0 bg-cover bg-center blur-xl scale-110"
+        style={`background-image: url('/${artist.profile_photo}')`}
+      ></div>
+
+      <!-- Imagen principal -->
+      <img
+        src={"/" + artist.profile_photo}
+        alt={artist.name}
+        class="relative z-10 max-h-full max-w-full object-contain mx-auto"
+      />
+    </div>
+
+    <!-- TITULO + TAGS -->
+    <div class="text-center">
+      <h1 class="text-4xl font-bold mb-4">{artist.name}</h1>
+
+      <div class="flex flex-wrap justify-center gap-2">
+        {artist.tag.split(",").map((tag: string) => (
+          <a
+            href={`/tag/${tag.trim().toLowerCase()}`}
+            class="bg-violet-100 text-violet-600 px-3 py-1 text-sm rounded-md shadow-sm 
+                  hover:bg-violet-200 transition"
+          >
+            {tag.trim()}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- DESCRIPCION -->
+    <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 text-gray-800 leading-relaxed">
+      {artist.description}
+    </div>
+
+    <!-- REDES -->
+    <div>
+      <h2 class="text-2xl font-semibold mb-4 text-center md:text-left">
+        Redes sociales
+      </h2>
+
+      <ul class="grid gap-4 md:grid-cols-2">
+        {artist.instagram_link && (
+          <li>
+            <a
+              href={artist.instagram_link}
+              target="_blank"
+              class="flex items-center gap-3 bg-white border border-gray-100 p-4 rounded-2xl shadow-md hover:shadow-lg transition"
+            >
+              <div class="p-2 bg-violet-100 text-violet-600 rounded-lg text-xl">📸</div>
+              <span class="text-gray-800 font-medium">Instagram</span>
+            </a>
+          </li>
+        )}
+
+        {artist.youtube_link && (
+          <li>
+            <a
+              href={artist.youtube_link}
+              target="_blank"
+              class="flex items-center gap-3 bg-white border border-gray-100 p-4 rounded-2xl shadow-md hover:shadow-lg transition"
+            >
+              <div class="p-2 bg-violet-100 text-violet-600 rounded-lg text-xl">▶️</div>
+              <span class="text-gray-800 font-medium">YouTube</span>
+            </a>
+          </li>
+        )}
+
+        {artist.spotify_link && (
+          <li>
+            <a
+              href={artist.spotify_link}
+              target="_blank"
+              class="flex items-center gap-3 bg-white border border-gray-100 p-4 rounded-2xl shadow-md hover:shadow-lg transition"
+            >
+              <div class="p-2 bg-violet-100 text-violet-600 rounded-lg text-xl">🎵</div>
+              <span class="text-gray-800 font-medium">Spotify</span>
+            </a>
+          </li>
+        )}
+
+        {artist.web && (
+          <li>
+            <a
+              href={artist.web}
+              target="_blank"
+              class="flex items-center gap-3 bg-white border border-gray-100 p-4 rounded-2xl shadow-md hover:shadow-lg transition"
+            >
+              <div class="p-2 bg-violet-100 text-violet-600 rounded-lg text-xl">🌐</div>
+              <span class="text-gray-800 font-medium">Sitio web</span>
+            </a>
+          </li>
+        )}
+      </ul>
+    </div>
+
+    <!-- VIDEO -->
+    {videoSrc && (
+      <div>
+        <h2 class="text-2xl font-semibold mb-4">Video</h2>
+
+        <div class="w-full rounded-xl overflow-hidden shadow-lg aspect-video">
+          <iframe
+            src={videoSrc}
+            class="w-full h-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    )}
+
+    <!-- GALERÍA SIMPLE, UNA IMAGEN DEBAJO DE OTRA -->
+    {artist.photos?.length > 0 && (
+      <div>
+        <h2 class="text-2xl font-semibold mb-4">Galería</h2>
+
+        <div class="space-y-6">
+          {artist.photos.map((photo: string) => (
+            <div
+              class="relative w-full rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-gray-200"
+            >
+              <img
+                src={"/" + photo}
+                class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60"
+              />
+
+              <img
+                src={"/" + photo}
+                alt="Foto del artista"
+                class="relative z-10 w-full h-auto object-contain"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    
+
+  </div>
+</Layout>
+
+
+<!-- <Layout title={artist.name}>
+  <div class="max-w-3xl mx-auto bg-white p-6 rounded shadow">
+
+    <div
+      class="w-full h-72 rounded mb-4 flex items-center justify-center bg-gradient-to-b from-gray-200 to-gray-400"
+    >
+      <img
+        src={"/" + artist.profile_photo}
+        alt={artist.name}
+        class="max-h-full max-w-full object-contain"
+      />
+    </div>
+
+    <h1 class="text-3xl font-bold mb-2">{artist.name}</h1>
+
+    <div class="flex flex-wrap gap-2 mb-4">
+      {artist.tag.split(",").map((tag: string) => (
+        <span class="bg-gray-200 px-3 py-1 text-sm rounded">{tag}</span>
+      ))}
+    </div>
+
+    <p class="mb-6 text-gray-800">{artist.description}</p>
+
+    <h2 class="text-xl font-semibold mb-2">Redes</h2>
+    <ul class="mb-6 flex flex-col gap-1">
+      {artist.instagram_link && (
+        <li><a class="text-blue-600 underline" href={artist.instagram_link} target="_blank">Instagram</a></li>
+      )}
+      {artist.youtube_link && (
+        <li><a class="text-blue-600 underline" href={artist.youtube_link} target="_blank">YouTube</a></li>
+      )}
+      {artist.spotify_link && (
+        <li><a class="text-blue-600 underline" href={artist.spotify_link} target="_blank">Spotify</a></li>
+      )}
+      {artist.web && (
+        <li><a class="text-blue-600 underline" href={artist.web} target="_blank">Sitio web</a></li>
+      )}
+    </ul>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {artist.photos.map((photo: string) => (
+        <div class="w-full h-40 bg-gradient-to-b from-gray-200 to-gray-400 rounded flex items-center justify-center">
+          <img
+            src={"/" + photo}
+            alt={artist.name + " " + photo}
+            loading="lazy"
+            class="max-w-full max-h-full object-contain rounded"
+          />
+        </div>
+      ))}
+    </div>
+
+    {videoSrc && (
+      <iframe
+        width="100%"
+        height="315"
+        class="rounded"
+        src={videoSrc}
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    )}
+</div>
+</Layout> -->

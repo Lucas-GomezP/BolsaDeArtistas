@@ -1,0 +1,26 @@
+{
+  "timestamp": "6/12/2025 14:12:41",
+  "mail_input": "thelukssmaster@gmail.com",
+  "name": "bring me the horizon",
+  "tag": "Música",
+  "description": "Bring Me the Horizon es una banda británica de metalcore proveniente de Sheffield, Inglaterra. Se formó en 2003 y actualmente está conformada por el vocalista Oliver Sykes, el guitarrista Lee Malia, el bajista Matt Kean y el baterista Matt Nicholls.",
+  "profile_photo": "images/bring-me-the-horizon_profile.jpg",
+  "photos": [
+    "images/bring-me-the-horizon_photo_0.jpg",
+    "images/bring-me-the-horizon_photo_1.jpg",
+    "images/bring-me-the-horizon_photo_2.jpg",
+    "images/bring-me-the-horizon_photo_3.jpg",
+    "images/bring-me-the-horizon_photo_4.jpg"
+  ],
+  "video": "https://www.youtube.com/watch?v=-k9qDxyxS3s",
+  "instagram_link": "https://www.instagram.com/bringmethehorizon/?hl=es",
+  "spotify_link": "https://open.spotify.com/intl-es/artist/1Ffb6ejR6Fe5IamqA5oRUF",
+  "youtube_link": "https://www.youtube.com/channel/UCAayZDDj3uom0QpSJiwLoUw",
+  "web": "https://www.google.com/?hl=es&zx=1765041124927&no_sw_cr=1",
+  "email": "bmth@mail.com",
+  "phone": "2932515151",
+  "autorization": "Autorizo a que mis fotos, videos y datos cargados sean publicados en la bolsa de artistas de la ciudad.",
+  "pdf": "",
+  "approved": "Aprobado",
+  "slug": "bring-me-the-horizon"
+}
